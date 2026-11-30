@@ -10,6 +10,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+.logfire/
+examples/session13/runs/
 *.egg-info/
 
 # Sistema y editores

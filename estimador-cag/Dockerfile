@@ -51,6 +51,7 @@ COPY alembic ./alembic
 COPY query_examples.py ./
 # Pre-work sesión 10: el eval de recuperación (`python -m evals.retrieval.run`) también se lanza desde el contenedor.
 COPY evals ./evals
+COPY examples ./examples
 
 # Usuario sin privilegios
 RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app

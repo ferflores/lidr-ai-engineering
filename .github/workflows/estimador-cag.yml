@@ -24,6 +24,8 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+      # This job has no database. The Docker job verifies the persistent graph separately.
+      GRAPH_ENABLED: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v4

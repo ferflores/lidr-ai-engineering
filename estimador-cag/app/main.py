@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import structlog
+import logfire
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -21,6 +22,8 @@ from app.embedding_pipeline.router import router as embeddings_router
 from app.embedding_pipeline.router import search_router
 from app.routers import estimations, sessions
 from app.services.observability import configure_logging
+from app.services.graph_observability import configure_graph_observability
+from app.services.graph_runtime import open_estimation_graph
 from app.services.sessions import get_session_store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -30,7 +33,7 @@ log = structlog.get_logger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(application: FastAPI):
     """Startup: pre-load the cross-encoder when reranking is on by default, so the first `POST /search` does
     not pay the model's cold start (seconds). A failed load is logged, not fatal: vector search keeps working
     and a request that asks for reranking gets a 500 with the reason."""
@@ -40,7 +43,17 @@ async def lifespan(_: FastAPI):
             await run_in_threadpool(get_reranker(settings).load)
         except RerankerUnavailable as exc:
             log.error("reranker_preload_failed", model=settings.rerank_model, detail=str(exc))
-    yield
+    application.state.estimation_graph = None
+    try:
+        if settings.graph_enabled:
+            async with open_estimation_graph(settings.database_url) as graph:
+                application.state.estimation_graph = graph
+                yield
+        else:
+            yield
+    finally:
+        application.state.estimation_graph = None
+        logfire.force_flush()
 
 DESCRIPTION = """
 Servicio que recibe la **transcripción de una reunión** con un cliente más unos
@@ -79,6 +92,9 @@ Fusion**) y `rerank=true` (**recall-then-rerank**: los 50 candidatos recuperados
 **cross-encoder** local y se devuelven los k mejores). Cada etapa viene cronometrada en `timings`.
 
 Todavía **sin índice vectorial** (sequential scan, el baseline del directo) y sin filtros por metadata.
+**Sequential estimation graph** (session 13): `POST /api/v1/agent/estimate` runs five LangGraph
+nodes inside this service, checkpoints each step in the same PostgreSQL database, and returns
+the estimate with `status=validated` or `status=needs_review`. Logfire records one span per node.
 """
 
 settings = get_settings()
@@ -96,6 +112,8 @@ app = FastAPI(
         {"name": "Sistema", "description": "Estado y diagnóstico del servicio."},
     ],
 )
+
+configure_graph_observability(app, settings)
 
 app.include_router(agent_router, prefix="/api/v1")
 app.include_router(estimations.router, prefix="/api/v1")

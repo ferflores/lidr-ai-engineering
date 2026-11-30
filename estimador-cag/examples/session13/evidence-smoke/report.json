@@ -1,0 +1,383 @@
+{
+  "execution": "in_memory_smoke_test",
+  "input": "sample_transcript_complex.txt",
+  "input_sha256": "cc8cd536db246b2d5b189e746c990927c8c4d71abab2eee91fe2dc8ef5303c35",
+  "estimation_id": "c61ab88b-635c-4d44-bcad-2d2bc695aa60",
+  "decision_source": "Scripted test planner; no live model call.",
+  "retrieval": "Course reference scaffolding",
+  "checkpoint_backend": "InMemorySaver",
+  "postgres_verified": false,
+  "http_status": 200,
+  "trace_id": "0x01a22d43d13520540ed0ad7314a5de9c",
+  "completed_span_count": 11,
+  "node_count": 5,
+  "sequential": true,
+  "nodes": [
+    {
+      "node": "extract_requirements",
+      "span_id": "0x0e211bf981db269f",
+      "parent_id": "0x7d915c0336747cf7",
+      "started_at": "2026-11-30T16:22:28.948119Z",
+      "finished_at": "2026-11-30T16:22:28.948388Z",
+      "duration_ms": 0.269,
+      "relative_start_ms": 0.0
+    },
+    {
+      "node": "classify_components",
+      "span_id": "0x2e1cb9870800abde",
+      "parent_id": "0x7d915c0336747cf7",
+      "started_at": "2026-11-30T16:22:28.949830Z",
+      "finished_at": "2026-11-30T16:22:28.949940Z",
+      "duration_ms": 0.11,
+      "relative_start_ms": 1.711
+    },
+    {
+      "node": "search_budgets",
+      "span_id": "0xd5f572420e99f122",
+      "parent_id": "0x7d915c0336747cf7",
+      "started_at": "2026-11-30T16:22:28.951932Z",
+      "finished_at": "2026-11-30T16:22:28.954174Z",
+      "duration_ms": 2.242,
+      "relative_start_ms": 3.813
+    },
+    {
+      "node": "generate_estimate",
+      "span_id": "0x103653a7644eefa6",
+      "parent_id": "0x7d915c0336747cf7",
+      "started_at": "2026-11-30T16:22:28.955063Z",
+      "finished_at": "2026-11-30T16:22:28.955301Z",
+      "duration_ms": 0.238,
+      "relative_start_ms": 6.944
+    },
+    {
+      "node": "validate_and_consolidate",
+      "span_id": "0xb17608037d8e875a",
+      "parent_id": "0x7d915c0336747cf7",
+      "started_at": "2026-11-30T16:22:28.956863Z",
+      "finished_at": "2026-11-30T16:22:28.956986Z",
+      "duration_ms": 0.123,
+      "relative_start_ms": 8.744
+    }
+  ],
+  "result": {
+    "model": "scripted-smoke-test",
+    "effort": "medium",
+    "estimate": {
+      "components": [
+        {
+          "name": "Logistics backend",
+          "reference_ids": [
+            "BUD-CORE-2023-02",
+            "BUD-CORE-2022-09"
+          ],
+          "reference_amounts": [
+            1150,
+            940
+          ],
+          "estimated_hours": 1201.8,
+          "cost_eur": 60090.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "SAP integration",
+          "reference_ids": [
+            "BUD-SAP-2023-05",
+            "BUD-SAP-2021-12"
+          ],
+          "reference_amounts": [
+            860,
+            720
+          ],
+          "estimated_hours": 908.5,
+          "cost_eur": 45425.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "Driver mobile app",
+          "reference_ids": [
+            "BUD-APP-2023-03",
+            "BUD-APP-2022-06"
+          ],
+          "reference_amounts": [
+            780,
+            640
+          ],
+          "estimated_hours": 816.5,
+          "cost_eur": 40825.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "Analytics dashboard",
+          "reference_ids": [
+            "BUD-BI-2023-01",
+            "BUD-BI-2022-04"
+          ],
+          "reference_amounts": [
+            560,
+            430
+          ],
+          "estimated_hours": 569.3,
+          "cost_eur": 28465.0,
+          "unbudgeted": false
+        }
+      ],
+      "estimated_hours": 3496.1,
+      "cost_eur": 174805.0,
+      "hourly_rate_eur": 50.0,
+      "contingency_percent": 15,
+      "complete": true
+    },
+    "trace": [
+      {
+        "step": 1,
+        "action": "extract_requirements",
+        "purpose": "Extract requested software scope.",
+        "observation": {
+          "requirements": [
+            "An order, route, shipment-tracking and pricing backend with an API.",
+            "SAP integration for invoicing, clients and item master data using IDocs.",
+            "An Android/iOS delivery app with signatures, photographs and offline synchronization.",
+            "An analytics dashboard with KPIs, historical trends, filters and alerts."
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "action": "classify_components",
+        "purpose": "Group scope into distinct components.",
+        "observation": {
+          "components": [
+            {
+              "name": "Logistics backend",
+              "category": "backend",
+              "query": "business backend API orders route assignment tracking",
+              "requirement_indexes": [
+                0
+              ]
+            },
+            {
+              "name": "SAP integration",
+              "category": "integration",
+              "query": "SAP ERP integration IDoc middleware retries",
+              "requirement_indexes": [
+                1
+              ]
+            },
+            {
+              "name": "Driver mobile app",
+              "category": "mobile",
+              "query": "mobile app Android iOS offline proof of delivery",
+              "requirement_indexes": [
+                2
+              ]
+            },
+            {
+              "name": "Analytics dashboard",
+              "category": "analytics",
+              "query": "analytics dashboard KPI reporting trends",
+              "requirement_indexes": [
+                3
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step": 3,
+        "action": "search_budgets",
+        "purpose": "Retrieve and select references sequentially.",
+        "observation": {
+          "searches": [
+            {
+              "component": "Logistics backend",
+              "query": "business backend API orders route assignment tracking",
+              "candidate_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09"
+              ],
+              "selected_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09"
+              ]
+            },
+            {
+              "component": "SAP integration",
+              "query": "SAP ERP integration IDoc middleware retries",
+              "candidate_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12"
+              ],
+              "selected_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12"
+              ]
+            },
+            {
+              "component": "Driver mobile app",
+              "query": "mobile app Android iOS offline proof of delivery",
+              "candidate_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06",
+                "BUD-BI-2022-04"
+              ],
+              "selected_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06"
+              ]
+            },
+            {
+              "component": "Analytics dashboard",
+              "query": "analytics dashboard KPI reporting trends",
+              "candidate_ids": [
+                "BUD-BI-2023-01",
+                "BUD-BI-2022-04"
+              ],
+              "selected_ids": [
+                "BUD-BI-2023-01",
+                "BUD-BI-2022-04"
+              ]
+            }
+          ],
+          "matches": [
+            {
+              "component": "Logistics backend",
+              "reference_budget_id": "BUD-CORE-2023-02",
+              "amount": 1150,
+              "scope": "Backend de negocio: gestión de pedidos, asignación de rutas y cálculo de tarifas con API REST.",
+              "sector": "logistics"
+            },
+            {
+              "component": "Logistics backend",
+              "reference_budget_id": "BUD-CORE-2022-09",
+              "amount": 940,
+              "scope": "Servicio de seguimiento de envíos en tiempo real con API para terceros.",
+              "sector": "logistics"
+            },
+            {
+              "component": "SAP integration",
+              "reference_budget_id": "BUD-SAP-2023-05",
+              "amount": 860,
+              "scope": "Integración con SAP: sincronización de facturación y maestro de artículos vía IDocs con reintentos.",
+              "sector": "industrial"
+            },
+            {
+              "component": "SAP integration",
+              "reference_budget_id": "BUD-SAP-2021-12",
+              "amount": 720,
+              "scope": "Middleware de integración ERP con capa de reintentos y monitorización de colas.",
+              "sector": "industrial"
+            },
+            {
+              "component": "Driver mobile app",
+              "reference_budget_id": "BUD-APP-2023-03",
+              "amount": 780,
+              "scope": "App móvil de reparto (Android/iOS) con hoja de ruta, firma, foto y modo offline con sincronización.",
+              "sector": "logistics"
+            },
+            {
+              "component": "Driver mobile app",
+              "reference_budget_id": "BUD-APP-2022-06",
+              "amount": 640,
+              "scope": "App híbrida React Native con sincronización offline y notificaciones push.",
+              "sector": "ecommerce"
+            },
+            {
+              "component": "Analytics dashboard",
+              "reference_budget_id": "BUD-BI-2023-01",
+              "amount": 560,
+              "scope": "Panel de analítica con cuadros de mando de KPIs, filtros por zona/cliente y alertas por umbral.",
+              "sector": "logistics"
+            },
+            {
+              "component": "Analytics dashboard",
+              "reference_budget_id": "BUD-BI-2022-04",
+              "amount": 430,
+              "scope": "Reporting BI con tendencias históricas y export programado.",
+              "sector": "media"
+            }
+          ]
+        }
+      },
+      {
+        "step": 4,
+        "action": "generate_estimate",
+        "purpose": "Calculate hours and costs from references.",
+        "observation": {
+          "components": [
+            {
+              "name": "Logistics backend",
+              "reference_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09"
+              ],
+              "reference_amounts": [
+                1150,
+                940
+              ],
+              "estimated_hours": 1201.8,
+              "cost_eur": 60090.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "SAP integration",
+              "reference_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12"
+              ],
+              "reference_amounts": [
+                860,
+                720
+              ],
+              "estimated_hours": 908.5,
+              "cost_eur": 45425.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "Driver mobile app",
+              "reference_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06"
+              ],
+              "reference_amounts": [
+                780,
+                640
+              ],
+              "estimated_hours": 816.5,
+              "cost_eur": 40825.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "Analytics dashboard",
+              "reference_ids": [
+                "BUD-BI-2023-01",
+                "BUD-BI-2022-04"
+              ],
+              "reference_amounts": [
+                560,
+                430
+              ],
+              "estimated_hours": 569.3,
+              "cost_eur": 28465.0,
+              "unbudgeted": false
+            }
+          ],
+          "estimated_hours": 3496.1,
+          "cost_eur": 174805.0,
+          "hourly_rate_eur": 50.0,
+          "contingency_percent": 15,
+          "complete": true
+        }
+      },
+      {
+        "step": 5,
+        "action": "validate_and_consolidate",
+        "purpose": "Validate coverage, evidence and totals.",
+        "observation": {
+          "status": "validated",
+          "errors": []
+        }
+      }
+    ],
+    "status": "validated"
+  }
+}

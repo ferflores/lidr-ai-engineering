@@ -127,6 +127,11 @@ class Settings(BaseSettings):
     # --- Observabilidad ------------------------------------------------------------------------
     log_format: Literal["json", "console"] = Field(default="json", description="Formato de los eventos structlog (turn_observed...).")
 
+    # Session 13: the estimation graph uses the same PostgreSQL database as retrieval.
+    graph_enabled: bool = Field(default=True, description="Enable the persistent estimation graph at startup.")
+    graph_model: str = Field(default="gpt-5-mini", description="Responses model used by the sequential graph.")
+    logfire_trace_file: str | None = Field(default=None, description="Optional JSONL export of real OpenTelemetry spans.")
+
     # --- Adjuntos (PDF, Word, texto) -------------------------------------------
     attachment_max_files: int = Field(default=5, ge=1, le=20, description="Adjuntos máximos por petición.")
     attachment_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0, description="Tamaño máximo de cada adjunto, en bytes.")

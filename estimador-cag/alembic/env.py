@@ -35,6 +35,14 @@ if config.config_file_name is not None:
 # El esquema que describen los modelos. Es lo que compara `alembic check` con la base real.
 target_metadata = Base.metadata
 
+# LangGraph owns these tables and its own migrations in the same database.
+# Autogeneration must never propose deleting a checkpointer's persisted state.
+CHECKPOINT_TABLES = {"checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations"}
+
+
+def include_name(name, type_, parent_names):
+    return not (type_ == "table" and name in CHECKPOINT_TABLES)
+
 
 def get_database_url() -> str:
     """La URL de `DATABASE_URL` (vía Settings, que también lee `.env`). `-x url=...` la sobrescribe."""
@@ -66,7 +74,7 @@ def run_migrations_offline() -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     _register_pgvector_types(connection)
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(connection=connection, target_metadata=target_metadata, include_name=include_name)
 
     with context.begin_transaction():
         context.run_migrations()

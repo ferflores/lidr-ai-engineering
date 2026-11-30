@@ -16,6 +16,12 @@ Proyectos y ejercicios de Fer para el curso **AI Engineering** de [Lidr](https:/
 | 09 | [`arquitectura-actual.md`](arquitectura-actual.md) | Pre-work: diagnóstico arquitectónico del servicio de IA (trace de tres transcripciones, diagramas actual y propuesto). | `session-09/pre-work` |
 | 10 | [`estimador-cag/evals/retrieval/REPORT.md`](estimador-cag/evals/retrieval/REPORT.md) | Pre-work: búsqueda híbrida (full-text de PostgreSQL + vectorial, fusión RRF) y reranking con cross-encoder (recall-then-rerank), medidos contra un golden set anotado a mano en las cuatro configuraciones A-D (precisión@5 y latencia). | `session-10/pre-work` |
 
+## Sesión 13 · Grafo de estimación
+
+La rama `session-13/pre-work` añade el [grafo secuencial dentro del servicio IA](estimador-cag/examples/session13/README.md),
+persistencia en el PostgreSQL del proyecto y trazas de Logfire. La guía distingue la evidencia de integración
+de una ejecución con el modelo real y contiene los comandos para reproducir ambas.
+
 ## Integración continua
 
 [![estimador-cag](https://github.com/ferflores/lidr-ai-engineering/actions/workflows/estimador-cag.yml/badge.svg?branch=session-03-streamlit-chat)](https://github.com/ferflores/lidr-ai-engineering/actions/workflows/estimador-cag.yml)

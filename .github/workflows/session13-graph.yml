@@ -1,0 +1,83 @@
+name: session-13 graph and persistence
+
+on:
+  push:
+    branches: [session-13/pre-work]
+    paths:
+      - 'estimador-cag/app/**'
+      - 'estimador-cag/tests/**'
+      - 'estimador-cag/examples/session13/**'
+      - 'estimador-cag/pyproject.toml'
+      - 'estimador-cag/uv.lock'
+      - 'estimador-cag/alembic/**'
+      - '.github/workflows/session13-graph.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graph:
+    name: Sequential graph, PostgreSQL restart and exported trace
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: estimador-cag
+    env:
+      DATABASE_URL: postgresql+asyncpg://estimator:estimator@localhost:5432/estimator
+      RERANK_PRELOAD: 'false'
+      OTEL_TRACES_SAMPLER: always_on
+      OTEL_TRACES_SAMPLER_ARG: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: estimador-cag/uv.lock
+      - name: Install locked project dependencies
+        run: uv sync --frozen
+      - name: Start the existing project PostgreSQL service
+        run: docker compose up -d --wait postgres
+      - name: Apply the existing embedding migrations
+        run: uv run alembic upgrade head
+      - name: Verify the graph against real PostgreSQL and export integration evidence
+        env:
+          TEST_POSTGRES_URL: postgresql+asyncpg://estimator:estimator@localhost:5432/estimator
+          SESSION13_TEST_REPORT_DIR: examples/session13/runs/integration
+          LOGFIRE_TRACE_FILE: examples/session13/runs/integration/trace.jsonl
+          LOGFIRE_SEND_TO_LOGFIRE: 'false'
+        run: uv run pytest -q -s tests/test_graph_postgres.py
+      - name: Check that Alembic leaves LangGraph tables alone
+        run: uv run alembic check
+      - name: Run the live complex transcript when the OpenAI secret is available
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }}
+          GRAPH_ENABLED: 'true'
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo 'Live run pending: configure the OPENAI_API_KEY repository secret.' | tee examples/session13/runs/live-status.txt
+            echo 'Integration evidence uses a scripted planner, not a live model.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/session13-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            curl -sf http://127.0.0.1:8000/health > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8000/health > /dev/null
+          uv run python scripts/ingest_corpus.py --api-base-url http://127.0.0.1:8000
+          uv run python examples/session13/run.py --output-dir examples/session13/runs/live --print-report
+      - name: Upload trace and persistence evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session13-traces
+          path: estimador-cag/examples/session13/runs/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose down

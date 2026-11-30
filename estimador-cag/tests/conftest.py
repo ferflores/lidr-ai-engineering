@@ -6,6 +6,9 @@ import os
 # every `TestClient(app)` context runs the lifespan. The tests never use the real model (they inject a fake
 # scorer), so the preload is switched off before `app.main` is imported and reads its settings.
 os.environ.setdefault("RERANK_PRELOAD", "false")
+# Unit tests inject dependencies; real PostgreSQL is exercised separately with TEST_POSTGRES_URL.
+os.environ.setdefault("GRAPH_ENABLED", "false")
+os.environ.setdefault("LOGFIRE_SEND_TO_LOGFIRE", "false")
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402
