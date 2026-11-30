@@ -1,0 +1,402 @@
+{
+  "execution": "live_openai_with_reference_retrieval_and_memory_checkpoints",
+  "live_model": true,
+  "postgres": false,
+  "retrieval": "reference",
+  "checkpointer": "memory",
+  "level_2_complete": false,
+  "source_commit": "1fb100a9eca7af4a5832d11eaaca3ebb0e03e284",
+  "working_tree_dirty": true,
+  "limitations": [
+    "PostgreSQL persistence was not exercised; local server sockets are restricted.",
+    "Retrieval used the permitted course reference scaffolding, not project pgvector retrieval.",
+    "This run does not satisfy the PostgreSQL part of Level 2 and is not evidence of a hosted Logfire trace."
+  ],
+  "input": "examples/session12/sample_transcript_complex.txt",
+  "input_sha256": "cc8cd536db246b2d5b189e746c990927c8c4d71abab2eee91fe2dc8ef5303c35",
+  "estimation_id": "fa7c00d8-3201-4b09-a0aa-f41e53e35abf",
+  "thread_id": "fa7c00d8-3201-4b09-a0aa-f41e53e35abf",
+  "started_at_utc": "2026-11-30T17:00:46.749296+00:00",
+  "finished_at_utc": "2026-11-30T17:01:57.640163+00:00",
+  "duration_seconds": 70.891,
+  "memory_checkpoint_count": 7,
+  "trace_id": "0x01a22d66e13c4dcee89a9aa3514f8acc",
+  "completed_span_count": 16,
+  "node_count": 5,
+  "sequential": true,
+  "nodes": [
+    {
+      "node": "extract_requirements",
+      "span_id": "0x63f8a8d5f3b57a95",
+      "parent_id": "0x1e93b08bc99156b1",
+      "started_at": "2026-11-30T17:00:46.787797Z",
+      "finished_at": "2026-11-30T17:01:06.395099Z",
+      "duration_ms": 19607.302,
+      "relative_start_ms": 0.0
+    },
+    {
+      "node": "classify_components",
+      "span_id": "0xa2b81db1cc389bc5",
+      "parent_id": "0x1e93b08bc99156b1",
+      "started_at": "2026-11-30T17:01:06.398868Z",
+      "finished_at": "2026-11-30T17:01:19.923950Z",
+      "duration_ms": 13525.082,
+      "relative_start_ms": 19611.071
+    },
+    {
+      "node": "search_budgets",
+      "span_id": "0xe3fbfeb5e0b435f7",
+      "parent_id": "0x1e93b08bc99156b1",
+      "started_at": "2026-11-30T17:01:19.926434Z",
+      "finished_at": "2026-11-30T17:01:57.626544Z",
+      "duration_ms": 37700.11,
+      "relative_start_ms": 33138.637
+    },
+    {
+      "node": "generate_estimate",
+      "span_id": "0xffcd4af78fa92d99",
+      "parent_id": "0x1e93b08bc99156b1",
+      "started_at": "2026-11-30T17:01:57.628548Z",
+      "finished_at": "2026-11-30T17:01:57.628752Z",
+      "duration_ms": 0.204,
+      "relative_start_ms": 70840.751
+    },
+    {
+      "node": "validate_and_consolidate",
+      "span_id": "0x905ea60abcccf535",
+      "parent_id": "0x1e93b08bc99156b1",
+      "started_at": "2026-11-30T17:01:57.629940Z",
+      "finished_at": "2026-11-30T17:01:57.630133Z",
+      "duration_ms": 0.193,
+      "relative_start_ms": 70842.143
+    }
+  ],
+  "result": {
+    "model": "gpt-5-mini-2025-08-07",
+    "effort": "medium",
+    "estimate": {
+      "components": [
+        {
+          "name": "Core Logistics Backend",
+          "reference_ids": [
+            "BUD-CORE-2023-02",
+            "BUD-CORE-2022-09"
+          ],
+          "reference_amounts": [
+            1150,
+            940
+          ],
+          "estimated_hours": 1201.8,
+          "cost_eur": 60090.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "SAP Middleware Integration",
+          "reference_ids": [
+            "BUD-SAP-2023-05",
+            "BUD-SAP-2021-12"
+          ],
+          "reference_amounts": [
+            860,
+            720
+          ],
+          "estimated_hours": 908.5,
+          "cost_eur": 45425.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "Courier Mobile App",
+          "reference_ids": [
+            "BUD-APP-2023-03",
+            "BUD-APP-2022-06"
+          ],
+          "reference_amounts": [
+            780,
+            640
+          ],
+          "estimated_hours": 816.5,
+          "cost_eur": 40825.0,
+          "unbudgeted": false
+        },
+        {
+          "name": "Management Analytics Dashboard",
+          "reference_ids": [
+            "BUD-BI-2023-01"
+          ],
+          "reference_amounts": [
+            560
+          ],
+          "estimated_hours": 644.0,
+          "cost_eur": 32200.0,
+          "unbudgeted": false
+        }
+      ],
+      "estimated_hours": 3570.8,
+      "cost_eur": 178540.0,
+      "hourly_rate_eur": 50.0,
+      "contingency_percent": 15,
+      "complete": true
+    },
+    "trace": [
+      {
+        "step": 1,
+        "action": "extract_requirements",
+        "purpose": "Extract requested software scope.",
+        "observation": {
+          "requirements": [
+            "Business backend (core logistics service) implemented from scratch that exposes a machine-readable API for all other components; features include order management, route assignment, shipment tracking, and tariff/fare calculation. The backend must be the authoritative system (replacing current manual/spreadsheet processes). Attach technology preference: internal team prefers Python for backend; the vendor should propose an appropriate database technology. Priority: this is first-phase work (highest priority).",
+            "ERP integration component for SAP as a separate, implementable middleware deliverable: synchronize billing/invoicing, customer master, and item master with the backend; implement IDoc mapping, a middleware layer between SAP and the backend, robust error handling and retry/resubmission logic for transient failures. This SAP integration is a required, standalone component with its own interface to the backend. Priority: same-phase as the backend (must be delivered first).",
+            "Mobile application for couriers (Android and iOS) that allows drivers to view their daily route, confirm deliveries with signature and photo capture, and operate in offline mode with reliable local storage and background synchronization when network connectivity is restored. UI/UX must be extremely simple for non-technical users. Technology constraint: client is agnostic about native vs hybrid; vendor should recommend the best approach. This app is scoped as a later-phase deliverable but must be included in the overall project scope and estimation.",
+            "Analytics and dashboard web application for management providing KPIs and dashboards including on-time delivery rates, cost per route, incidents, trends over time, and filters by zone and by client; include alerting capabilities for anomalous conditions. Technology preference: front-end implementation should align with the client team skillset (React preferred). This is a later-phase deliverable (after backend and SAP) but must be included in the overall scope and estimation."
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "action": "classify_components",
+        "purpose": "Group scope into distinct components.",
+        "observation": {
+          "components": [
+            {
+              "name": "Core Logistics Backend",
+              "category": "backend",
+              "query": "logistics core backend order management route assignment shipment tracking tariff fare calculation authoritative system replace spreadsheets REST/GraphQL API Python-preferred microservices database recommendation enterprise logistics backend budget",
+              "requirement_indexes": [
+                0
+              ]
+            },
+            {
+              "name": "SAP Middleware Integration",
+              "category": "integration",
+              "query": "SAP IDoc middleware integration billing invoicing customer master item master IDoc mapping retry and resubmission error handling middleware between SAP and logistics backend standalone component budget",
+              "requirement_indexes": [
+                1
+              ]
+            },
+            {
+              "name": "Courier Mobile App",
+              "category": "mobile",
+              "query": "courier mobile app Android iOS offline-first signature and photo capture background sync reliable local storage simple UX native vs hybrid recommendation development budget",
+              "requirement_indexes": [
+                2
+              ]
+            },
+            {
+              "name": "Management Analytics Dashboard",
+              "category": "analytics",
+              "query": "management analytics dashboard KPIs on-time delivery cost per route incidents trends zone and client filters alerting anomaly detection React front-end preference web dashboard budget",
+              "requirement_indexes": [
+                3
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "step": 3,
+        "action": "search_budgets",
+        "purpose": "Retrieve and select references sequentially.",
+        "observation": {
+          "searches": [
+            {
+              "component": "Core Logistics Backend",
+              "query": "logistics core backend order management route assignment shipment tracking tariff fare calculation authoritative system replace spreadsheets REST/GraphQL API Python-preferred microservices database recommendation enterprise logistics backend budget",
+              "candidate_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09",
+                "BUD-AUTH-2023-07",
+                "BUD-AUTH-2022-11",
+                "BUD-SAP-2023-05"
+              ],
+              "selected_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09"
+              ]
+            },
+            {
+              "component": "SAP Middleware Integration",
+              "query": "SAP IDoc middleware integration billing invoicing customer master item master IDoc mapping retry and resubmission error handling middleware between SAP and logistics backend standalone component budget",
+              "candidate_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12",
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09",
+                "BUD-APP-2023-03"
+              ],
+              "selected_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12"
+              ]
+            },
+            {
+              "component": "Courier Mobile App",
+              "query": "courier mobile app Android iOS offline-first signature and photo capture background sync reliable local storage simple UX native vs hybrid recommendation development budget",
+              "candidate_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06",
+                "BUD-BI-2022-04"
+              ],
+              "selected_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06"
+              ]
+            },
+            {
+              "component": "Management Analytics Dashboard",
+              "query": "management analytics dashboard KPIs on-time delivery cost per route incidents trends zone and client filters alerting anomaly detection React front-end preference web dashboard budget",
+              "candidate_ids": [
+                "BUD-BI-2023-01",
+                "BUD-BI-2022-04"
+              ],
+              "selected_ids": [
+                "BUD-BI-2023-01"
+              ]
+            }
+          ],
+          "matches": [
+            {
+              "component": "Core Logistics Backend",
+              "reference_budget_id": "BUD-CORE-2023-02",
+              "amount": 1150,
+              "scope": "Backend de negocio: gestión de pedidos, asignación de rutas y cálculo de tarifas con API REST.",
+              "sector": "logistics"
+            },
+            {
+              "component": "Core Logistics Backend",
+              "reference_budget_id": "BUD-CORE-2022-09",
+              "amount": 940,
+              "scope": "Servicio de seguimiento de envíos en tiempo real con API para terceros.",
+              "sector": "logistics"
+            },
+            {
+              "component": "SAP Middleware Integration",
+              "reference_budget_id": "BUD-SAP-2023-05",
+              "amount": 860,
+              "scope": "Integración con SAP: sincronización de facturación y maestro de artículos vía IDocs con reintentos.",
+              "sector": "industrial"
+            },
+            {
+              "component": "SAP Middleware Integration",
+              "reference_budget_id": "BUD-SAP-2021-12",
+              "amount": 720,
+              "scope": "Middleware de integración ERP con capa de reintentos y monitorización de colas.",
+              "sector": "industrial"
+            },
+            {
+              "component": "Courier Mobile App",
+              "reference_budget_id": "BUD-APP-2023-03",
+              "amount": 780,
+              "scope": "App móvil de reparto (Android/iOS) con hoja de ruta, firma, foto y modo offline con sincronización.",
+              "sector": "logistics"
+            },
+            {
+              "component": "Courier Mobile App",
+              "reference_budget_id": "BUD-APP-2022-06",
+              "amount": 640,
+              "scope": "App híbrida React Native con sincronización offline y notificaciones push.",
+              "sector": "ecommerce"
+            },
+            {
+              "component": "Management Analytics Dashboard",
+              "reference_budget_id": "BUD-BI-2023-01",
+              "amount": 560,
+              "scope": "Panel de analítica con cuadros de mando de KPIs, filtros por zona/cliente y alertas por umbral.",
+              "sector": "logistics"
+            }
+          ]
+        }
+      },
+      {
+        "step": 4,
+        "action": "generate_estimate",
+        "purpose": "Calculate hours and costs from references.",
+        "observation": {
+          "components": [
+            {
+              "name": "Core Logistics Backend",
+              "reference_ids": [
+                "BUD-CORE-2023-02",
+                "BUD-CORE-2022-09"
+              ],
+              "reference_amounts": [
+                1150,
+                940
+              ],
+              "estimated_hours": 1201.8,
+              "cost_eur": 60090.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "SAP Middleware Integration",
+              "reference_ids": [
+                "BUD-SAP-2023-05",
+                "BUD-SAP-2021-12"
+              ],
+              "reference_amounts": [
+                860,
+                720
+              ],
+              "estimated_hours": 908.5,
+              "cost_eur": 45425.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "Courier Mobile App",
+              "reference_ids": [
+                "BUD-APP-2023-03",
+                "BUD-APP-2022-06"
+              ],
+              "reference_amounts": [
+                780,
+                640
+              ],
+              "estimated_hours": 816.5,
+              "cost_eur": 40825.0,
+              "unbudgeted": false
+            },
+            {
+              "name": "Management Analytics Dashboard",
+              "reference_ids": [
+                "BUD-BI-2023-01"
+              ],
+              "reference_amounts": [
+                560
+              ],
+              "estimated_hours": 644.0,
+              "cost_eur": 32200.0,
+              "unbudgeted": false
+            }
+          ],
+          "estimated_hours": 3570.8,
+          "cost_eur": 178540.0,
+          "hourly_rate_eur": 50.0,
+          "contingency_percent": 15,
+          "complete": true
+        }
+      },
+      {
+        "step": 5,
+        "action": "validate_and_consolidate",
+        "purpose": "Validate coverage, evidence and totals.",
+        "observation": {
+          "status": "validated",
+          "errors": []
+        }
+      }
+    ],
+    "status": "validated"
+  },
+  "semantic_review": {
+    "targeted_issue_resolved": true,
+    "reviewed_issue": "Technology preferences and delivery phasing are attached to the four requested software deliverables, with no additional priced constraint-only component.",
+    "scope": "Manual review of this sample run only; not a general quality evaluation."
+  },
+  "targeted_tests": {
+    "files": [
+      "tests/test_graph_planner.py",
+      "tests/test_estimation_graph.py"
+    ],
+    "passed": 10,
+    "failed": 0
+  }
+}

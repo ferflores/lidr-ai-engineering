@@ -4,16 +4,20 @@ El endpoint existente `POST /api/v1/agent/estimate` ejecuta ahora un grafo LangG
 
 ## Estado de la entrega
 
-**Implementación preparada; publicación y ejecución real pendientes de acceso.**
+**Rama publicada; PostgreSQL y modelo real verificados en ejecuciones separadas. Falta la ejecución integrada con ambos.**
 
-- 297 pruebas locales aprobadas; una prueba de PostgreSQL omitida por falta de una base accesible.
-- [Traza de prueba con los cinco nodos](evidence-smoke/trace.md): grafo y endpoint reales, planificador simulado, retrieval de referencia y `InMemorySaver`. Está identificada como prueba en memoria y **no verifica la persistencia de PostgreSQL ni una llamada real al modelo**.
-- Checkpointer PostgreSQL, prueba de reinicio y runner de ejecución real implementados. La prueba de base de datos no pudo correr aquí: el entorno impide abrir los sockets necesarios para arrancar PostgreSQL.
-- Workflow de GitHub preparado en `.github/workflows/session13-graph.yml`. No se ha ejecutado en remoto: GitHub respondió HTTP 403 (`Resource not accessible by integration`) al intentar publicar. La conexión disponible tiene una instalación en `lagersoftcode`, pero ninguna en la cuenta personal `ferflores`.
-- La ejecución con el modelo real requiere `OPENAI_API_KEY`. No está disponible en este entorno y el último workflow remoto también la omitió por falta de clave. El workflow nuevo la ejecutará cuando exista el secreto y la rama esté publicada.
-- Logfire exporta spans reales a archivos JSONL. Con `LOGFIRE_TOKEN`, también puede enviarlos a Logfire Cloud y generar allí un enlace para George. Un archivo exportado no se presenta como un enlace de Logfire Cloud.
+La rama [session-13/pre-work](https://github.com/ferflores/lidr-ai-engineering/tree/session-13/pre-work) está publicada. El [workflow 46470577909](https://github.com/ferflores/lidr-ai-engineering/actions/runs/46470577909), sobre el commit `6caba86000d4d470c3ab14bbe8e2d31fb04e58d7`, completó la prueba de integración con PostgreSQL. En ese run, la etapa con OpenAI real se omitió porque el secreto `OPENAI_API_KEY` no estaba configurado en GitHub Actions.
 
-Para cerrar la entrega hacen falta el acceso de escritura a `ferflores/lidr-ai-engineering` y una ejecución con las credenciales del modelo en el PostgreSQL del proyecto. El código, las pruebas y los comandos quedan listos.
+| Evidencia | Planificador | Retrieval | Checkpointer | Resultado observado |
+|---|---|---|---|---|
+| [PostgreSQL real en CI](evidence-postgres/trace.md) · [procedencia](evidence-postgres/README.md) | Doble de prueba explícito | Scaffolding del curso | PostgreSQL real del compose del proyecto | Cinco spans, siete checkpoints, estado recuperado con una conexión nueva, repetición sin duplicados y conflictos HTTP 409. |
+| [Modelo real con memoria](evidence-live-model-memory/trace.md) · [procedencia](evidence-live-model-memory/README.md) | `gpt-5-mini-2025-08-07`, llamadas reales | Scaffolding del curso | `InMemorySaver` | Cinco spans, siete checkpoints en memoria, cuatro entregables y `validated` en 70,891 segundos. |
+
+Ambas ejecuciones usaron el archivo original `sample_transcript_complex.txt` con la misma huella SHA-256, registrada en sus reportes. Son ejecuciones distintas: todavía no existe evidencia de un run que combine el modelo real y PostgreSQL. La prueba de CI verificó que pgvector, `documents`, `chunks` y las tablas de checkpoints conviven en la misma base; el corpus estaba vacío y la búsqueda de esa prueba usó el scaffolding.
+
+Los reportes y spans originales se conservan con su procedencia. La ejecución con modelo registra su commit original y `working_tree_dirty: true`; no se ha atribuido a un commit posterior. También se conserva la [prueba inicial con memoria y planificador simulado](evidence-smoke/trace.md), identificada como tal.
+
+Para cerrar la comprobación integrada, ejecutar el runner con las credenciales del modelo y el PostgreSQL del proyecto. Logfire ya exporta spans reales a JSONL. En estas evidencias no hubo `LOGFIRE_TOKEN` ni un enlace público de Logfire Cloud; configurar el token permite enviar otra ejecución a ese servicio y compartirla con George.
 
 ## Grafo
 
